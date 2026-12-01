@@ -23,7 +23,7 @@ public partial class HealthBarUi : Range
         }
     }
     private PlayerBlackboard playerBlackboardRef;
-    
+
     private Godot.Collections.Array<HealthBarItem> textureItems = [];
     [Export]
     public Godot.Collections.Array<HealthBarItem> TextureItems
@@ -89,6 +89,62 @@ public partial class HealthBarUi : Range
         }
     }
 
+    private TextureRect maskSourceRect;
+    [Export]
+    public TextureRect MaskSourceRect
+    {
+        get => this.maskSourceRect;
+        set
+        {
+            if (this.maskSourceRect == value) return;
+            this.maskSourceRect = value;
+            this.markedDirty = true;
+        }
+    }
+
+    private Texture2D maskTexture;
+    [Export]
+    public Texture2D MaskTexture
+    {
+        get => this.maskTexture;
+        set
+        {
+            if (this.maskTexture == value) return;
+            this.maskTexture = value;
+            this.markedDirty = true;
+        }
+    }
+
+    private Shader maskShader;
+    [Export]
+    public Shader MaskShader
+    {
+        get => this.maskShader;
+        set
+        {
+            if (this.maskShader == value) return;
+            this.maskShader = value;
+            this.markedDirty = true;
+        }
+    }
+
+    private bool useRedChannel;
+    [Export]
+    public bool UseRedChannel
+    {
+        get => this.useRedChannel;
+        set
+        {
+            if (this.useRedChannel == value) return;
+            this.useRedChannel = value;
+            this.markedDirty = true;
+        }
+    }
+
+    private ShaderMaterial shaderMaterial;
+    private Rect2 prevMaskGlobalRect;
+    private Texture2D prevSourceRectTexture;
+
     private double prevValue;
     private double prevMin;
     private double prevMax;
@@ -98,7 +154,6 @@ public partial class HealthBarUi : Range
     public override void _EnterTree()
     {
         base._EnterTree();
-        
         ConnectDelegates();
         this.markedDirty = true;
     }
@@ -106,12 +161,12 @@ public partial class HealthBarUi : Range
     public override void _Ready()
     {
         base._Ready();
-        
         ConnectDelegates();
-        
         SnapshotRangeState();
+        SnapshotMaskRectState();
+        EnsureShaderMaterial();
+        SyncShaderParameters();
         this.markedDirty = true;
-        
         SetProcess(true);
     }
 
@@ -120,12 +175,12 @@ public partial class HealthBarUi : Range
         DisconnectDelegates();
         base._ExitTree();
     }
-    
+
     private void ConnectDelegates()
     {
         if (this.delegatesConnected) return;
         this.ValueChanged += OnRangeValueChanged;
-        this.Resized += QueueRedraw;
+        this.Resized += OnResized;
         this.delegatesConnected = true;
     }
 
@@ -133,9 +188,11 @@ public partial class HealthBarUi : Range
     {
         if (!this.delegatesConnected) return;
         this.ValueChanged -= OnRangeValueChanged;
-        this.Resized -= QueueRedraw;
+        this.Resized -= OnResized;
         this.delegatesConnected = false;
     }
+
+    private void OnResized() => this.markedDirty = true;
 
     private void OnRangeValueChanged(double newValue)
     {
@@ -152,12 +209,10 @@ public partial class HealthBarUi : Range
             property == Range.PropertyName.MaxValue ||
             property == Range.PropertyName.Step ||
             property == Range.PropertyName.Page ||
-            property == Range.PropertyName.Value || 
-            property == PropertyName.textureItems ||
-            property == PropertyName.seed ||
-            property == PropertyName.itemScale ||
-            property == PropertyName.barPadding)
+            property == Range.PropertyName.Value)
+        {
             this.markedDirty = true;
+        }
 
         return changed;
     }
@@ -170,7 +225,12 @@ public partial class HealthBarUi : Range
             this.markedDirty = true;
         }
 
-        // If in runtime, playerScript actually exists
+        if (HasMaskRectChanged())
+        {
+            SnapshotMaskRectState();
+            this.markedDirty = true;
+        }
+
         if (this.PlayerScriptRef is PlayerScript { Blackboard: not null } player)
         {
             this.playerBlackboardRef = player.Blackboard;
@@ -185,17 +245,56 @@ public partial class HealthBarUi : Range
             }
         }
 
-        bool isEditor = Engine.IsEditorHint();
-        if (isEditor && !this.markedDirty)
+        if (!this.markedDirty)
         {
             base._Process(delta);
             return;
         }
 
+        EnsureShaderMaterial();
+        SyncShaderParameters();
         QueueRedraw();
         this.markedDirty = false;
 
         base._Process(delta);
+    }
+
+    private bool HasMaskRectChanged()
+    {
+        if (this.MaskSourceRect == null || !IsInstanceValid(this.MaskSourceRect))
+            return this.prevMaskGlobalRect != default || this.prevSourceRectTexture != null;
+
+        Rect2 currentRect = this.MaskSourceRect.GetGlobalRect();
+        return !currentRect.Position.IsEqualApprox(this.prevMaskGlobalRect.Position) ||
+               !currentRect.Size.IsEqualApprox(this.prevMaskGlobalRect.Size) ||
+               this.MaskSourceRect.Texture != this.prevSourceRectTexture;
+    }
+
+    private void SnapshotMaskRectState()
+    {
+        if (this.MaskSourceRect == null || !IsInstanceValid(this.MaskSourceRect))
+        {
+            this.prevMaskGlobalRect = default;
+            this.prevSourceRectTexture = null;
+            return;
+        }
+
+        this.prevMaskGlobalRect = this.MaskSourceRect.GetGlobalRect();
+        this.prevSourceRectTexture = this.MaskSourceRect.Texture;
+    }
+
+    private void EnsureShaderMaterial()
+    {
+        if (this.MaskShader == null)
+        {
+            if (this.shaderMaterial != null) this.shaderMaterial.Shader = null;
+            return;
+        }
+
+        this.shaderMaterial ??= new ShaderMaterial();
+
+        if (this.shaderMaterial.Shader != this.MaskShader) this.shaderMaterial.Shader = this.MaskShader;
+        if (this.Material != this.shaderMaterial) this.Material = this.shaderMaterial;
     }
 
     private bool HasRangeChanged()
@@ -216,17 +315,35 @@ public partial class HealthBarUi : Range
         this.prevPage = this.Page;
     }
 
+    private void SyncShaderParameters()
+    {
+        if (this.shaderMaterial == null) return;
+
+        bool hasRect = this.MaskSourceRect != null && IsInstanceValid(this.MaskSourceRect);
+        Texture2D activeMask = hasRect && this.MaskSourceRect.Texture != null
+            ? this.MaskSourceRect.Texture
+            : this.MaskTexture;
+
+        this.shaderMaterial.SetShaderParameter("mask_texture", activeMask);
+        this.shaderMaterial.SetShaderParameter("use_red_channel", this.UseRedChannel);
+        this.shaderMaterial.SetShaderParameter("has_mask_rect", hasRect);
+
+        if (!hasRect) return;
+        Rect2 rect = this.MaskSourceRect.GetGlobalRect();
+        this.shaderMaterial.SetShaderParameter(
+            "mask_rect",
+            new Vector4(rect.Position.X, rect.Position.Y, rect.Size.X, rect.Size.Y)
+        );
+    }
+
     public override void _Draw()
     {
         double span = this.MaxValue - this.MinValue;
         float ratio = span > 0.0
             ? Mathf.Clamp((float)((this.Value - this.MinValue) / span), 0f, 1f)
             : 0f;
-        Vector2 sizeBar = new (this.Size.X, this.Size.Y);
+        Vector2 sizeBar = new(this.Size.X, this.Size.Y);
         if (this.TextureItems.Count <= 0 || sizeBar.X <= 0f || sizeBar.Y <= 0f) return;
-        
-        // Rect2 fillRect = new(Vector2.Zero, new Vector2(sizeBar.X * ratio, sizeBar.Y));
-        // DrawRect(fillRect, Colors.Crimson, filled: true);
 
         float minX = this.BarPadding.X;
         float minY = this.BarPadding.Y;
@@ -236,10 +353,7 @@ public partial class HealthBarUi : Range
 
         RandomNumberGenerator rng = SeededRng.CreateRng(this.Seed);
         Vector2 currentPos = new(minX, minY);
-        bool movingDown = true; // true = +Y (down), false = -Y (up)
-
-        // const int maxIterations = 2000;
-        // int iterations = 0;
+        bool movingDown = true;
 
         while (true)
         {
