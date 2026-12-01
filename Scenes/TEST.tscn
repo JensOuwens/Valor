@@ -31,7 +31,6 @@ position = Vector2(0, 71)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("3_kes0n")
-BoxSize = Vector2(100, 100)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Player/AttackHitbox" unique_id=582619153]
 scale = Vector2(5, 5)

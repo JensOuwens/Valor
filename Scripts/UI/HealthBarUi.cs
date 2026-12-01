@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Godot;
 using Range = Godot.Range;
 
@@ -336,6 +337,20 @@ public partial class HealthBarUi : Range
         );
     }
 
+    private struct ItemInstance
+    {
+        public Color modulateColor = Colors.White;
+        public Texture2D texture;
+        public Vector2 size;
+
+        public ItemInstance(Color modulate, Texture2D texture = null, Vector2 size = default)
+        {
+            this.modulateColor = modulate;
+            this.texture = texture;
+            this.size = size;
+        }
+    }
+
     public override void _Draw()
     {
         double span = this.MaxValue - this.MinValue;
@@ -343,7 +358,18 @@ public partial class HealthBarUi : Range
             ? Mathf.Clamp((float)((this.Value - this.MinValue) / span), 0f, 1f)
             : 0f;
         Vector2 sizeBar = new(this.Size.X, this.Size.Y);
-        if (this.TextureItems.Count <= 0 || sizeBar.X <= 0f || sizeBar.Y <= 0f) return;
+        GD.Print($"{MaxValue} - {MinValue},  {Ratio}, {Value}");
+        if (this.TextureItems.Count <= 0 || sizeBar.X <= 0f || sizeBar.Y <= 0f || Value <= 0f) return;
+        GD.Print("Redoing");
+
+        List<ItemInstance> instances = [];
+        foreach (HealthBarItem item in this.textureItems)
+        {
+            for (int i = 0; i < item.chance; i++)
+                instances.Add(new ItemInstance(item.modulateColor, item.texture, item.size));
+        }
+
+        if (instances.Count == 0) return;
 
         float minX = this.BarPadding.X;
         float minY = this.BarPadding.Y;
@@ -352,13 +378,33 @@ public partial class HealthBarUi : Range
         float stopX = Mathf.Lerp(minX, maxX, ratio);
 
         RandomNumberGenerator rng = SeededRng.CreateRng(this.Seed);
-        Vector2 currentPos = new(minX, minY);
-        bool movingDown = true;
+
+        // Pass 1: left to right, starting at the bottom and moving up first
+        float firstItemHeight = instances[0].size.Y * this.ItemScale;
+        Vector2 bottomStart = new(minX, Mathf.Max(minY, maxY - firstItemHeight));
+        DrawItemPass(instances, rng, bottomStart, movingDown: false, minX, minY, maxY, stopX);
+
+        // Pass 2: left to right, starting at the top and moving down first
+        Vector2 topStart = new(minX, minY);
+        DrawItemPass(instances, rng, topStart, movingDown: true, minX, minY, maxY, stopX);
+    }
+
+    private void DrawItemPass(
+        List<ItemInstance> instances,
+        RandomNumberGenerator rng,
+        Vector2 startPos,
+        bool movingDown,
+        float minX,
+        float minY,
+        float maxY,
+        float stopX)
+    {
+        Vector2 currentPos = startPos;
 
         while (true)
         {
-            HealthBarItem item = GetRandomItem();
-            if (item == null) break;
+            ItemInstance item = instances[rng.RandiRange(0, instances.Count - 1)];
+            if (item.texture == null) break;
 
             Vector2 sizeItem = item.size * this.ItemScale;
             Rect2 bounds = new(currentPos, sizeItem);
@@ -380,18 +426,6 @@ public partial class HealthBarUi : Range
             }
 
             if (currentPos.X > stopX) break;
-        }
-
-        return;
-
-        HealthBarItem GetRandomItem()
-        {
-            for (int i = 0; i < this.TextureItems.Count; i++)
-            {
-                HealthBarItem item = this.TextureItems[rng.RandiRange(0, this.TextureItems.Count - 1)];
-                if (item != null) return item;
-            }
-            return null;
         }
     }
 }

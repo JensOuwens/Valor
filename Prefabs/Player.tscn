@@ -32,30 +32,32 @@ height = 2.1376953
 [sub_resource type="BoxShape3D" id="BoxShape3D_44saq"]
 size = Vector3(3, 1, 2.5)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_fuy0y"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_53vlf"]
 shader = ExtResource("9_53vlf")
 shader_parameter/mask_texture = ExtResource("8_q46ve")
 shader_parameter/use_red_channel = false
-shader_parameter/mask_rect = Vector4(81.025, 76.8, 883, 154)
+shader_parameter/mask_rect = Vector4(81.025, 76.8, 501.975, 110.2)
 shader_parameter/has_mask_rect = true
 
 [sub_resource type="Resource" id="Resource_3ygst"]
 script = ExtResource("9_54dtf")
 modulateColor = Color(1, 1, 1, 0)
 texture = ExtResource("10_bhh4y")
-size = Vector2(70, 33)
+size = Vector2(70, 75)
+chance = 2
 metadata/_custom_type_script = "uid://dccclvsqd52xp"
 
 [sub_resource type="Resource" id="Resource_lhekp"]
 script = ExtResource("9_54dtf")
 texture = ExtResource("11_q46ve")
-size = Vector2(69, 75)
+size = Vector2(46, 50)
 metadata/_custom_type_script = "uid://dccclvsqd52xp"
 
 [sub_resource type="Resource" id="Resource_t8lmw"]
 script = ExtResource("9_54dtf")
 texture = ExtResource("12_53vlf")
-size = Vector2(55, 92)
+size = Vector2(27.5, 46)
+chance = 10
 metadata/_custom_type_script = "uid://dccclvsqd52xp"
 
 [sub_resource type="Resource" id="Resource_k2qb3"]
@@ -68,6 +70,7 @@ metadata/_custom_type_script = "uid://dccclvsqd52xp"
 script = ExtResource("9_54dtf")
 texture = ExtResource("14_gy83n")
 size = Vector2(89, 67)
+chance = 5
 metadata/_custom_type_script = "uid://dccclvsqd52xp"
 
 [sub_resource type="Resource" id="Resource_8afax"]
@@ -79,19 +82,21 @@ metadata/_custom_type_script = "uid://dccclvsqd52xp"
 [sub_resource type="Resource" id="Resource_t7w7j"]
 script = ExtResource("9_54dtf")
 texture = ExtResource("16_406my")
-size = Vector2(65, 99)
+size = Vector2(32.5, 49.5)
+chance = 7
 metadata/_custom_type_script = "uid://dccclvsqd52xp"
 
 [sub_resource type="Resource" id="Resource_08l6w"]
 script = ExtResource("9_54dtf")
 texture = ExtResource("17_fd4tb")
-size = Vector2(70, 98)
+size = Vector2(35, 49)
 metadata/_custom_type_script = "uid://dccclvsqd52xp"
 
 [sub_resource type="Resource" id="Resource_o7xy3"]
 script = ExtResource("9_54dtf")
 texture = ExtResource("18_2ywdf")
 size = Vector2(64, 64)
+chance = 2
 metadata/_custom_type_script = "uid://dccclvsqd52xp"
 
 [sub_resource type="Resource" id="Resource_qm8rn"]
@@ -103,7 +108,7 @@ metadata/_custom_type_script = "uid://dccclvsqd52xp"
 [sub_resource type="Resource" id="Resource_aw6xh"]
 script = ExtResource("9_54dtf")
 texture = ExtResource("20_k7qm6")
-size = Vector2(99, 105)
+size = Vector2(49.5, 52.5)
 metadata/_custom_type_script = "uid://dccclvsqd52xp"
 
 [sub_resource type="Resource" id="Resource_tkui5"]
@@ -114,7 +119,7 @@ metadata/_custom_type_script = "uid://dccclvsqd52xp"
 
 [node name="Player" type="Node3D" unique_id=1862965497]
 
-[node name="CharacterBody3D" type="CharacterBody3D" parent="." unique_id=389838570 node_paths=PackedStringArray("playerVisual", "attackButton", "dodgeButton", "healButton", "acquiredLabel", "InventoryLabel")]
+[node name="CharacterBody3D" type="CharacterBody3D" parent="." unique_id=389838570 node_paths=PackedStringArray("playerVisual", "attackButton", "dodgeButton", "healButton", "acquiredLabel", "InventoryLabel") groups=["Player"]]
 wall_min_slide_angle = 0.0
 floor_stop_on_slope = false
 floor_max_angle = 0.87266463
@@ -144,9 +149,9 @@ BoxSize = Vector3(3, 1, 2.5)
 shape = SubResource("BoxShape3D_44saq")
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=427308607 node_paths=PackedStringArray("player")]
-transform = Transform3D(0.99254614, 0.1046809, -0.062402334, 0, 0.5120429, 0.8589599, 0.12186936, -0.8525574, 0.5082261, 0, 23.115118, 11.616219)
+transform = Transform3D(0.99254614, 0.1046809, -0.062402338, 0, 0.5120428, 0.8589599, 0.12186937, -0.85255736, 0.5082261, -1.4901161e-08, 23.11512, 11.616219)
 projection = 1
-size = 20.0
+size = 15.286135
 script = ExtResource("4_shmu5")
 player = NodePath("../CharacterBody3D")
 speed = 2.0
@@ -215,12 +220,12 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 74.0
-offset_top = -323.0
-offset_right = 339.0
+offset_top = -223.0
+offset_right = 226.0
 offset_bottom = -58.0
 grow_vertical = 0
-joystick_size = 265.0
-tip_size = 138.0
+joystick_size = 182.0
+tip_size = 95.0
 action_left = &"MoveLeft"
 action_right = &"MoveRight"
 action_up = &"MoveUp"
@@ -249,8 +254,8 @@ layout_mode = 1
 anchors_preset = 0
 offset_left = 81.025
 offset_top = 76.8
-offset_right = 964.025
-offset_bottom = 230.8
+offset_right = 583.0
+offset_bottom = 187.0
 
 [node name="TextureRect" type="TextureRect" parent="PlayerControls/HealthBar" unique_id=706615215]
 layout_mode = 1
@@ -269,9 +274,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 15
+theme_override_constants/margin_left = 12
 theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 16
+theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 24
 
 [node name="HealthBarUi" type="Range" parent="PlayerControls/HealthBar/MarginContainer" unique_id=1421114838 node_paths=PackedStringArray("PlayerScriptRef", "MaskSourceRect")]
@@ -297,7 +302,7 @@ z_as_relative = true
 y_sort_enabled = false
 texture_filter = 0
 texture_repeat = 0
-material = SubResource("ShaderMaterial_fuy0y")
+material = SubResource("ShaderMaterial_53vlf")
 use_parent_material = false
 custom_minimum_size = Vector2(0, 0)
 custom_maximum_size = Vector2(-1, -1)
@@ -345,7 +350,7 @@ min_value = 0.0
 max_value = 100.0
 step = 0.1
 page = 0.0
-value = 45.0
+value = 43.8
 exp_edit = false
 rounded = false
 allow_greater = false
@@ -354,9 +359,9 @@ script = ExtResource("8_3ygst")
 PlayerScriptRef = NodePath("../../../../CharacterBody3D")
 TextureItems = Array[ExtResource("9_54dtf")]([SubResource("Resource_3ygst"), SubResource("Resource_lhekp"), SubResource("Resource_t8lmw"), SubResource("Resource_k2qb3"), SubResource("Resource_wuv02"), SubResource("Resource_8afax"), SubResource("Resource_t7w7j"), SubResource("Resource_08l6w"), SubResource("Resource_o7xy3"), SubResource("Resource_qm8rn"), SubResource("Resource_aw6xh"), SubResource("Resource_tkui5")])
 Seed = "IkHouNietVanTesten"
-ItemScale = 0.5
-BarPadding = Vector2(8, 8)
-XOffset = Vector2(0, 0.55)
+ItemScale = 0.43
+BarPadding = Vector2(0, 8)
+XOffset = Vector2(0, 0.515)
 MaskSourceRect = NodePath("../../TextureRect")
 MaskTexture = ExtResource("8_q46ve")
 MaskShader = ExtResource("9_53vlf")
