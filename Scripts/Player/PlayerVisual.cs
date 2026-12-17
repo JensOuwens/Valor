@@ -98,7 +98,7 @@ public partial class PlayerVisual : Node3D
                 customSpeed = anim.Length / targetDuration;
         }
 
-        this.animationPlayer.Play(animName, customBlend: -1.0f, customSpeed: (float)customSpeed);
+        this.animationPlayer.Play(animName, customBlend: 0.2f, customSpeed: (float)customSpeed);
     }
 
     private string AnimEnumToString(EPlayerAnimNames name)
