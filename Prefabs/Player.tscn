@@ -155,6 +155,7 @@ size = 15.286135
 script = ExtResource("4_shmu5")
 player = NodePath("../CharacterBody3D")
 speed = 2.0
+minDistance = 2.0
 
 [node name="PlayerControls" type="Control" parent="." unique_id=1450510023]
 layout_mode = 3

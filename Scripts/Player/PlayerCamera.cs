@@ -6,6 +6,7 @@ public partial class PlayerCamera : Camera3D
 {
     [Export] private Node3D player;
     [Export] private float speed = 10.0f;
+    [Export] private float minDistance = 0.1f;
 
     private Vector3 offset;
 
@@ -21,11 +22,14 @@ public partial class PlayerCamera : Camera3D
     {
         if (this.player == null) return;
 
-        Vector3 targetPosition = this.player.GlobalPosition + this.offset;
+        Vector3 targetPosition = GetTargetPosition();
+        
+        if (this.GlobalPosition.DistanceSquaredTo(targetPosition) < this.minDistance) return;
 
         // Smoothly lerp towards the target position.
-        // Using Mathf.Exp ensures the camera movement is smooth and frame-rate independent.
         float weight = 1.0f - Mathf.Exp(-this.speed * (float)delta);
         this.GlobalPosition = this.GlobalPosition.Lerp(targetPosition, weight);
     }
+
+    private Vector3 GetTargetPosition() => this.player.GlobalPosition + this.offset;
 }
