@@ -51,7 +51,6 @@ glow_bloom = 0.2
 [node name="StaticBody3D" type="StaticBody3D" parent="Ground" unique_id=1968837267]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Ground/StaticBody3D" unique_id=1168154193]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
 shape = SubResource("BoxShape3D_44saq")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Ground/StaticBody3D/CollisionShape3D" unique_id=855582586]
