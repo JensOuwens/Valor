@@ -24,4 +24,15 @@ public partial class ItemData : Resource
 		this.Item_Description = itemDescription;
 		this.Item_Type = itemType;
 	}
+	
+	public Node InstantiateItem()
+	{
+		if (Item_Model == null)
+		{
+			GD.PrintErr($"Item {Item_Name} has no model assigned!");
+			return null;
+		}
+
+		return Item_Model.Instantiate();
+	}
 }

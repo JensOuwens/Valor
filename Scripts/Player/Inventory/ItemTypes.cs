@@ -8,5 +8,6 @@ public enum ItemType
 {
 	questItem,
 	JunkItem,
-	CharmItem
+	CharmItem,
+	HealthItem
 }

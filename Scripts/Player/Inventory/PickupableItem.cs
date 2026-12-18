@@ -21,8 +21,15 @@ public partial class PickupableItem : Area3D
 	private void OnBodyEntered(Node3D body)
 	{
 		if (body is not PlayerScript player) return;
-		player.inventory.AddToInventory(this.ItemData);
-		_ = player.TryPlayerPickup(this.ItemData.Item_Name);
+		if (this.ItemData.Item_Type != ItemType.HealthItem)
+		{
+			player.inventory.AddToInventory(this.ItemData);
+			_ = player.TryPlayerPickup(this.ItemData.Item_Name);	
+		}
+		else
+		{
+			
+		}
 
 		QueueFree();
 	}
