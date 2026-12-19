@@ -8,37 +8,86 @@ namespace Valor;
 public class MovementHandler : IHandler
 {
 	private readonly PlayerBlackboard blackboard;
-	private Vector3 lastLoggedDirection = Vector3.Zero;
+	private double lastDelta;
 
 	public MovementHandler(PlayerBlackboard blackboard) => this.blackboard = blackboard;
 
-	public void OnCLick(CommandContext context)
-	{
-		OnHold(context);
-	}
+	public void OnCLick(CommandContext context) => OnHold(context);
 
 	public void OnHold(CommandContext context)
 	{
-		if (this.blackboard.Player == null || this.blackboard.IsDodging)
+		CharacterBody3D player = this.blackboard.Player;
+		if (player == null || this.blackboard.IsDodging)
 			return;
 
 		Vector3 direction = context.Direction.Normalized();
-		this.blackboard.Player.Velocity = direction * this.blackboard.MoveSpeed;
 		
-		PlayerVisual visual = this.blackboard.PlayerVisual;
-		if (visual != null) visual.Rotation = new Vector3(0f, new Vector2(direction.Z, direction.X).Angle(), 0f);;
+		MovementAcceleration(direction, player);
+		UpdateVisualRotation(direction);
+	}
 
-		if (direction == this.lastLoggedDirection) return;
-		this.lastLoggedDirection = direction;
+	private void MovementAcceleration(Vector3 direction, CharacterBody3D player)
+	{
+		float currentSpeed = player.Velocity.Length();
+		Vector3 targetVelocity = direction * this.blackboard.MoveSpeed;
+
+		float rate;
+		if (currentSpeed < 0.05f)
+			rate = this.blackboard.Acceleration;
+		else
+		{
+			float turnStrength = player.Velocity.Normalized().Dot(direction);
+			
+			const float maxTurnAlignment = 0.8f;      // dot product threshold where turning starts
+			const float minAlignment = -1f;
+			
+			const float alignmentRange = maxTurnAlignment - minAlignment;
+			
+			const float minTurnFactor = 0f;
+			const float maxTurnFactor = 1f;
+
+			float turnAmount = Mathf.Clamp(
+				(maxTurnAlignment - turnStrength) / alignmentRange,
+				minTurnFactor,
+				maxTurnFactor);
+			
+			rate = Mathf.Lerp(this.blackboard.Acceleration, this.blackboard.TurnAcceleration, turnAmount);
+		}
+
+		MoveToward(player, targetVelocity, rate);
 	}
 
 	public void OnRelease(CommandContext context)
 	{
 		if (this.blackboard.Player == null || this.blackboard.IsDodging) return;
 
-		this.blackboard.Player.Velocity = Vector3.Zero;
-		this.lastLoggedDirection = Vector3.Zero;
+		float rate = this.blackboard.Deceleration;
+		CharacterBody3D player = this.blackboard.Player;
+		
+		MoveToward(player, Vector3.Zero, rate);
 	}
-
-	public void Tick(double delta) => this.blackboard.Player?.MoveAndSlide();
+	
+	private void MoveToward(CharacterBody3D player, Vector3 targetVelocity, float rate) => 
+		player.Velocity = player.Velocity.MoveToward(targetVelocity, rate * (float)this.lastDelta);
+	
+	private void UpdateVisualRotation(Vector3 direction)
+	{
+		PlayerVisual visual = this.blackboard.PlayerVisual;
+		if (visual == null) return;
+		
+		Quaternion targetRotation = Quaternion.FromEuler(
+			new Vector3(0f, new Vector2(direction.Z, direction.X).Angle(), 0f));
+		
+		float speed = this.blackboard.TurnAcceleration;
+		double weight = 1.0f - Mathf.Exp(-speed * this.lastDelta);
+		
+		Quaternion newRotation = visual.Quaternion.Slerp(targetRotation, (float)weight);
+		visual.SetRotationOffset(newRotation.GetEuler());
+	}
+	
+	public void Tick(double delta)
+	{
+		this.lastDelta = delta;
+		this.blackboard.Player?.MoveAndSlide();
+	}
 }
