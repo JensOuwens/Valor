@@ -59,12 +59,6 @@ public class MovementHandler : IHandler
 
 	public void OnRelease(CommandContext context)
 	{
-		if (this.blackboard.Player == null || this.blackboard.IsDodging) return;
-
-		float rate = this.blackboard.Deceleration;
-		CharacterBody3D player = this.blackboard.Player;
-		
-		MoveToward(player, Vector3.Zero, rate);
 	}
 	
 	private void MoveToward(CharacterBody3D player, Vector3 targetVelocity, float rate) => 

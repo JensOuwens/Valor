@@ -108,7 +108,7 @@ public partial class PlayerScript : CharacterBody3D, IDamageable
 				this.moveCommand.OnHold(context);
 			this.wasMoving = true;
 		}
-		else //if (this.wasMoving)
+		else if (this.wasMoving)
 		{
 			this.moveCommand.OnRelease(context);
 			this.wasMoving = false;
@@ -123,6 +123,9 @@ public partial class PlayerScript : CharacterBody3D, IDamageable
 			velocity.Y -= this.gravityRef;
 			this.Velocity = velocity;
 		}
+
+		if (!this.blackboard.IsDodging && !this.wasMoving) 
+			this.Velocity = this.Velocity.MoveToward(Vector3.Zero, this.blackboard.Deceleration * (float)delta);
 		
 		// Move first, then advance timers. This avoids ending a dodge before its final movement step.
 		MoveAndSlide();

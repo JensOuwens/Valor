@@ -15,7 +15,7 @@ public sealed class PlayerBlackboard
 	public int CurrentFlasks { get; set; } = 3;
 
 	// Movement
-	public float MoveSpeed { get; set; } = 3.5f;
+	public float MoveSpeed { get; set; } = 5f;
 	public float Deceleration { get; set; } = 10f;
 	public float TurnAcceleration { get; set; } = 40f;
 	public float Acceleration { get; set; } = 10f;
