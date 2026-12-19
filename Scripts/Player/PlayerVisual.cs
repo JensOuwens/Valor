@@ -13,7 +13,7 @@ public partial class PlayerVisual : DetachedChild3D
     {
         Idle,
         Walk,
-        Heal,
+        UseBag,
         Dodge,
         Attack,
         AttackOne,
@@ -75,7 +75,7 @@ public partial class PlayerVisual : DetachedChild3D
         {
             case EPlayerAnimNames.Idle:
             case EPlayerAnimNames.Walk:
-            case EPlayerAnimNames.Heal:
+            case EPlayerAnimNames.UseBag:
             case EPlayerAnimNames.Dodge:
             case EPlayerAnimNames.Attack:
             case EPlayerAnimNames.AttackOne:
@@ -108,7 +108,7 @@ public partial class PlayerVisual : DetachedChild3D
         {
             EPlayerAnimNames.Idle => "Armature|Idle",
             EPlayerAnimNames.Walk => "Armature|Walk",
-            EPlayerAnimNames.Heal => "Armature|Heal",
+            EPlayerAnimNames.UseBag => "Armature|UseBag",
             EPlayerAnimNames.Dodge => "Armature|Dodgeroll",
             EPlayerAnimNames.Attack => "Armature|Attack_0",
             EPlayerAnimNames.AttackOne => "Armature|Attack_1",
@@ -123,7 +123,7 @@ public partial class PlayerVisual : DetachedChild3D
         {
             "Armature|Idle" or "Idle" => EPlayerAnimNames.Idle,
             "Armature|Walk" or "Walk" => EPlayerAnimNames.Walk,
-            "Armature|Heal" or "Heal" => EPlayerAnimNames.Heal,
+            "Armature|UseBag" or "UseBag" => EPlayerAnimNames.UseBag,
             "Armature|Dodgeroll" or "Dodgeroll" => EPlayerAnimNames.Dodge,
             "Armature|Attack_0" or "Attack_0" => EPlayerAnimNames.Attack,
             "Armature|Attack_1" or "Attack_1" => EPlayerAnimNames.AttackOne,

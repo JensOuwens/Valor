@@ -39,19 +39,20 @@ public class DodgeHandler : IHandler
 		this.blackboard.DodgeCooldownTimer = Mathf.Max(0f, this.blackboard.DodgeCooldown);
 		this.iFramesEndedLogged = false;
 
-		ApplyDodgeVelocity(duration);
+		ApplyDodgeVelocity();
 		GD.Print($"[Dodge] Started. Direction={this.dodgeDirection}, distance={this.blackboard.DodgeDistance:0.##}, duration={duration:0.##}s, invincible for {duration * Mathf.Clamp(this.blackboard.DodgeIFrameFraction, 0f, 1f):0.##}s.");
 	}
 
-	private void ApplyDodgeVelocity(float duration)
+	private void ApplyDodgeVelocity()
 	{
-		if (this.blackboard.Player == null)
-			return;
+		if (this.blackboard.Player == null) return;
 
-		this.blackboard.Player.Velocity = this.dodgeDirection * (this.blackboard.DodgeDistance / duration);
+		Vector3 dodgeVelocity = this.dodgeDirection * this.blackboard.DodgeDistance;
+		this.blackboard.Player.Velocity += dodgeVelocity;
 	}
 
 	public void OnHold(CommandContext context) { }
+
 	public void OnRelease(CommandContext context) { }
 
 	public void Tick(double delta)
@@ -75,16 +76,11 @@ public class DodgeHandler : IHandler
 			GD.Print("[Dodge] Invincibility frames ended; remaining dodge movement is vulnerable.");
 		}
 
-		if (this.blackboard.DodgeTimer <= 0f)
-		{
-			this.blackboard.DodgeTimer = 0f;
-			this.blackboard.IsDodging = false;
-			this.blackboard.IsInvincible = false;
-			if (this.blackboard.Player != null)
-				this.blackboard.Player.Velocity = Vector3.Zero;
-			GD.Print($"[Dodge] Finished. Cooldown remaining={this.blackboard.DodgeCooldownTimer:0.##}s.");
-		}
-		else
-			ApplyDodgeVelocity(duration);
+		if (!(this.blackboard.DodgeTimer <= 0f)) return;
+		this.blackboard.DodgeTimer = 0f;
+		this.blackboard.IsDodging = false;
+		this.blackboard.IsInvincible = false;
+		
+		GD.Print($"[Dodge] Finished. Cooldown remaining={this.blackboard.DodgeCooldownTimer:0.##}s.");
 	}
 }

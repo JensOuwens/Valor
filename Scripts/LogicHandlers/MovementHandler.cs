@@ -17,7 +17,7 @@ public class MovementHandler : IHandler
 	public void OnHold(CommandContext context)
 	{
 		CharacterBody3D player = this.blackboard.Player;
-		if (player == null || this.blackboard.IsDodging)
+		if (player == null || this.blackboard.IsDodging) // TODO player shouldn't be able to move when using heal item (animation doesnt account for it)
 			return;
 
 		Vector3 direction = context.Direction.Normalized();
@@ -29,7 +29,7 @@ public class MovementHandler : IHandler
 	private void MovementAcceleration(Vector3 direction, CharacterBody3D player)
 	{
 		float currentSpeed = player.Velocity.Length();
-		Vector3 targetVelocity = direction * this.blackboard.MoveSpeed;
+		Vector3 targetVelocity = GetTargetVelocity(direction, player);
 
 		float rate;
 		if (currentSpeed < 0.05f)
@@ -38,10 +38,10 @@ public class MovementHandler : IHandler
 		{
 			float turnStrength = player.Velocity.Normalized().Dot(direction);
 			
-			const float maxTurnAlignment = 0.8f;      // dot product threshold where turning starts
-			const float minAlignment = -1f;
+			const float maxTurnAlignment = 1f;
+			const float minTurnAlignment = -1f;
 			
-			const float alignmentRange = maxTurnAlignment - minAlignment;
+			const float alignmentRange = maxTurnAlignment - minTurnAlignment;
 			
 			const float minTurnFactor = 0f;
 			const float maxTurnFactor = 1f;
@@ -57,8 +57,18 @@ public class MovementHandler : IHandler
 		MoveToward(player, targetVelocity, rate);
 	}
 
-	public void OnRelease(CommandContext context)
+	private Vector3 GetTargetVelocity(Vector3 direction, CharacterBody3D player)
 	{
+		Vector3 targetVelocity = direction * this.blackboard.MoveSpeed;
+		
+		float currentVelocityMagnitude = player.Velocity.Length();
+		if (currentVelocityMagnitude > targetVelocity.Length())
+		{
+			float preservedMagnitudeSize = (currentVelocityMagnitude * this.blackboard.MomentumPreservation);
+			return targetVelocity.Normalized() * preservedMagnitudeSize;
+		}
+		
+		return targetVelocity;
 	}
 	
 	private void MoveToward(CharacterBody3D player, Vector3 targetVelocity, float rate) => 
@@ -78,6 +88,8 @@ public class MovementHandler : IHandler
 		Quaternion newRotation = visual.Quaternion.Slerp(targetRotation, (float)weight);
 		visual.SetRotationOffset(newRotation.GetEuler());
 	}
+	
+	public void OnRelease(CommandContext context) { }
 	
 	public void Tick(double delta)
 	{
