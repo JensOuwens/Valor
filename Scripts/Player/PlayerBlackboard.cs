@@ -15,8 +15,12 @@ public sealed class PlayerBlackboard
 	public int CurrentFlasks { get; set; } = 3;
 
 	// Movement
-	public float MoveSpeed { get; set; } = 5f;
-
+	public float MoveSpeed { get; set; } = 3f;
+	public float Deceleration { get; set; } = 30f;
+	public float TurnAcceleration { get; set; } = 50f;
+	public float Acceleration { get; set; } = 10f;
+	public float MomentumPreservation { get; set; } = 0.5f;
+	
 	// Attacks
 	public float AttackDamage { get; set; } = 20f;
 	public float ChargedDamageMultiplier { get; set; } = 2.5f;

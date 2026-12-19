@@ -7,13 +7,13 @@ namespace Valor;
 /// <summary>
 /// Holds player visual helper functions
 /// </summary>
-public partial class PlayerVisual : Node3D
+public partial class PlayerVisual : DetachedChild3D
 {
     public enum EPlayerAnimNames
     {
         Idle,
         Walk,
-        Heal,
+        UseBag,
         Dodge,
         Attack,
         AttackOne,
@@ -30,6 +30,7 @@ public partial class PlayerVisual : Node3D
     
     [Export] private AnimationPlayer animationPlayer;
     [Export] private AnimationFunctionBank functionBank;
+    
     [Export] private Node3D handOne;
     // [Export] private Node3D handTwo;
     private PlayerAnimation currentAnimation;
@@ -74,7 +75,7 @@ public partial class PlayerVisual : Node3D
         {
             case EPlayerAnimNames.Idle:
             case EPlayerAnimNames.Walk:
-            case EPlayerAnimNames.Heal:
+            case EPlayerAnimNames.UseBag:
             case EPlayerAnimNames.Dodge:
             case EPlayerAnimNames.Attack:
             case EPlayerAnimNames.AttackOne:
@@ -98,35 +99,35 @@ public partial class PlayerVisual : Node3D
                 customSpeed = anim.Length / targetDuration;
         }
 
-        this.animationPlayer.Play(animName, customBlend: -1.0f, customSpeed: (float)customSpeed);
+        this.animationPlayer.Play(animName, customBlend: 0.2f, customSpeed: (float)customSpeed);
     }
 
-    private string AnimEnumToString(EPlayerAnimNames name)
+    private static string AnimEnumToString(EPlayerAnimNames name)
     {
         return name switch
         {
-            EPlayerAnimNames.Idle => "Idle",
-            EPlayerAnimNames.Walk => "Walk",
-            EPlayerAnimNames.Heal => "Heal",
-            EPlayerAnimNames.Dodge => "Dodgeroll",
-            EPlayerAnimNames.Attack => "Attack_0",
-            EPlayerAnimNames.AttackOne => "Attack_1",
-            EPlayerAnimNames.AttackTwo => "Attack_2",
+            EPlayerAnimNames.Idle => "Armature|Idle",
+            EPlayerAnimNames.Walk => "Armature|Walk",
+            EPlayerAnimNames.UseBag => "Armature|UseBag",
+            EPlayerAnimNames.Dodge => "Armature|Dodgeroll",
+            EPlayerAnimNames.Attack => "Armature|Attack_0",
+            EPlayerAnimNames.AttackOne => "Armature|Attack_1",
+            EPlayerAnimNames.AttackTwo => "Armature|Attack_2",
             _ => throw new ArgumentOutOfRangeException()
         };
     }
     
-    private EPlayerAnimNames AnimStringToEnum(string name)
+    private static EPlayerAnimNames AnimStringToEnum(string name)
     {
         return name switch
         {
-            "Idle" => EPlayerAnimNames.Idle,
-            "Walk" => EPlayerAnimNames.Walk,
-            "Heal" => EPlayerAnimNames.Heal,
-            "Dodgeroll" => EPlayerAnimNames.Dodge,
-            "Attack_0" => EPlayerAnimNames.Attack,
-            "Attack_1" => EPlayerAnimNames.AttackOne,
-            "Attack_2" => EPlayerAnimNames.AttackTwo,
+            "Armature|Idle" or "Idle" => EPlayerAnimNames.Idle,
+            "Armature|Walk" or "Walk" => EPlayerAnimNames.Walk,
+            "Armature|UseBag" or "UseBag" => EPlayerAnimNames.UseBag,
+            "Armature|Dodgeroll" or "Dodgeroll" => EPlayerAnimNames.Dodge,
+            "Armature|Attack_0" or "Attack_0" => EPlayerAnimNames.Attack,
+            "Armature|Attack_1" or "Attack_1" => EPlayerAnimNames.AttackOne,
+            "Armature|Attack_2" or "Attack_2" => EPlayerAnimNames.AttackTwo,
             _ => throw new ArgumentOutOfRangeException()
         };
     }

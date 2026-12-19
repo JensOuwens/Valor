@@ -76,6 +76,14 @@ public partial class PlayerScript : CharacterBody3D, IDamageable
 
 		GD.Print($"[Player] Ready. HP={this.blackboard.CurrentHealth:0.##}/{this.blackboard.MaxHealth:0.##}, flasks={this.blackboard.CurrentFlasks}/{this.blackboard.MaxFlasks}, move speed={this.blackboard.MoveSpeed:0.##}, attack mode={attackHandler.Mode}.");
 		GD.Print("[Player] Controls expected: MoveUp/Down/Left/Right, Attack, Dodge, Heal.");
+		
+		Callable.From(() =>
+		{
+			if (!IsInstanceValid(this.playerVisual) || GetParent() is not Node parent) return;
+			this.playerVisual.Reparent(parent);
+			this.playerVisual.SetDetachedParent(this);
+			this.playerVisual.EnableConformToParent();
+		}).CallDeferred();
 	}
 
 	#region Movement
@@ -111,11 +119,13 @@ public partial class PlayerScript : CharacterBody3D, IDamageable
 	{
 		if (!IsOnFloor())
 		{
-			// Get the default gravity from Godot's project settings
 			Vector3 velocity = this.Velocity;
 			velocity.Y -= this.gravityRef;
 			this.Velocity = velocity;
 		}
+
+		if (!this.blackboard.IsDodging && !this.wasMoving) 
+			this.Velocity = this.Velocity.MoveToward(Vector3.Zero, this.blackboard.Deceleration * (float)delta);
 		
 		// Move first, then advance timers. This avoids ending a dodge before its final movement step.
 		MoveAndSlide();
