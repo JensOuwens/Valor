@@ -7,7 +7,7 @@ namespace Valor;
 /// <summary>
 /// Holds player visual helper functions
 /// </summary>
-public partial class PlayerVisual : InterpolatedDetachedChild3D
+public partial class PlayerVisual : DetachedChild3D
 {
     public enum EPlayerAnimNames
     {
